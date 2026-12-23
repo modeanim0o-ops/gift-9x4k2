@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>هدية 2027 | إلى هجورتي (بنوتي)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cairo & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --burgundy-deep: #2b0510;
+            --burgundy-main: #4a081d;
+            --gold-main: #d4af37;
+            --gold-light: #f5d77f;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at 50% 15%, #4a081d 0%, #2b0510 58%, #160208 100%);
+            color: var(--gold-light);
+            overflow-x: hidden;
+        }
+
+        .font-amiri { font-family: 'Amiri', serif; }
+
+        .gold-text {
+            background: linear-gradient(135deg, #fff3c4 0%, #f5d77f 45%, #d4af37 80%, #a57a12 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .gold-glow {
+            text-shadow: 0 0 18px rgba(212, 175, 55, 0.45), 0 0 36px rgba(245, 215, 127, 0.22);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #f5d77f 0%, #d4af37 55%, #9e730f 100%);
+            color: #2b0510;
+            font-weight: 800;
+            box-shadow: 0 10px 28px rgba(212, 175, 55, 0.38), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+            cursor: pointer;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 14px 34px rgba(212, 175, 55, 0.62);
+        }
+
+        .btn-gold-pulse { animation: goldPulse 2.4s infinite ease-in-out; }
+
+        @keyframes goldPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.5), 0 10px 28px rgba(212, 175, 55, 0.38); }
+            50% { box-shadow: 0 0 0 12px rgba(212, 175, 55, 0), 0 14px 34px rgba(212, 175, 55, 0.68); }
+        }
+
+        .screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4.75rem 1rem 6rem;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(16px) scale(0.98);
+            transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.5s;
+            z-index: 10;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+            z-index: 20;
+        }
+
+        #dustCanvas, #fireworksCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #dustCanvas { z-index: 1; }
+        #fireworksCanvas { z-index: 15; }
+
+        .countdown-box {
+            background: rgba(43, 5, 16, 0.78);
+            border: 1px solid rgba(212, 175, 55, 0.48);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 0 14px rgba(212, 175, 55, 0.12);
+            backdrop-filter: blur(8px);
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: min(340px, 88vw);
+            height: 220px;
+            cursor: pointer;
+            perspective: 1000px;
+            margin: 0.75rem auto;
+            transition: transform 0.35s ease;
+        }
+
+        .envelope-wrapper:hover { transform: translateY(-4px); }
+
+        .envelope-base {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #5d0b24, #2b0510);
+            border-radius: 14px;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(212, 175, 55, 0.48);
+            overflow: hidden;
+        }
+
+        .envelope-front { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+        .envelope-front::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0; height: 100%;
+            background: linear-gradient(180deg, #4a081d 0%, #2b0510 100%);
+            clip-path: polygon(0 100%, 50% 42%, 100% 100%);
+            border-radius: 0 0 14px 14px;
+        }
+        .envelope-front::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #630d27 0%, #380615 100%);
+            clip-path: polygon(0 0, 50% 52%, 0 100%);
+            opacity: 0.96;
+        }
+
+        .envelope-right-fold {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(225deg, #630d27 0%, #380615 100%);
+            clip-path: polygon(100% 0, 50% 52%, 100% 100%);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 132px;
+            background: linear-gradient(180deg, #74102f 0%, #4a081d 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s ease;
+            z-index: 5;
+            border-top-left-radius: 14px;
+            border-top-right-radius: 14px;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+        }
+
+        .envelope-wrapper.open .envelope-flap { transform: rotateX(180deg); z-index: 1; }
+
+        .wax-seal {
+            position: absolute;
+            top: 98px; left: 50%;
+            transform: translateX(-50%);
+            width: 58px; height: 58px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fff0bd 0%, #d4af37 52%, #8a6209 100%);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), inset 0 2px 5px rgba(255, 255, 255, 0.65);
+            z-index: 6;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: #2b0510;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            animation: sealPulse 2.2s infinite ease-in-out;
+        }
+
+        @keyframes sealPulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.08); }
+        }
+
+        .envelope-wrapper.open .wax-seal { opacity: 0; transform: translateX(-50%) scale(0.5); pointer-events: none; }
+
+        .letter-modal {
+            position: fixed; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            padding: 1.25rem;
+            background: rgba(15, 2, 7, 0.82);
+            backdrop-filter: blur(6px);
+            z-index: 60;
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.45s ease, visibility 0.45s;
+        }
+        .letter-modal.show { opacity: 1; visibility: visible; pointer-events: auto; }
+
+        .letter-card {
+            background: linear-gradient(160deg, #fffbf2 0%, #f4e8ca 100%);
+            color: #2b0510;
+            width: min(520px, 94vw); max-height: 82vh; overflow-y: auto;
+            border-radius: 18px; border: 3px solid #d4af37;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.72), inset 0 0 0 6px #fffbf2, inset 0 0 0 7px rgba(212, 175, 55, 0.45);
+            padding: 2.2rem 1.6rem 1.75rem; position: relative;
+            transform: translateY(30px) scale(0.94);
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .letter-modal.show .letter-card { transform: translateY(0) scale(1); }
+
+        .letter-ribbon {
+            position: absolute; top: -1px; left: 22px;
+            background: linear-gradient(135deg, #6b0d29, #2b0510);
+            color: #f5d77f; padding: 0.35rem 0.9rem 0.65rem;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+            font-size: 0.85rem;
+        }
+
+        .type-cursor::after { content: '|'; animation: blink 0.75s infinite; color: #9e730f; margin-right: 2px; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        .fairy-lights-bar {
+            position: relative; width: 100%; height: 36px;
+            display: flex; align-items: center; justify-content: space-around;
+            margin-bottom: -10px; z-index: 5;
+        }
+        .fairy-lights-bar::before {
+            content: ''; position: absolute; top: 8px; left: 0; right: 0; height: 2px;
+            background: rgba(212, 175, 55, 0.65);
+        }
+        .bulb {
+            width: 11px; height: 11px; border-radius: 50%; background: #fff4c4;
+            box-shadow: 0 0 12px 4px rgba(245, 215, 127, 0.9), 0 0 22px 8px rgba(212, 175, 55, 0.45);
+            animation: twinkle 2.3s infinite alternate ease-in-out; margin-top: 8px;
+        }
+        .bulb:nth-child(even) { animation-delay: 1s; }
+        @keyframes twinkle { 0% { opacity: 0.6; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1.15); } }
+
+        .polaroid-track {
+            display: flex; gap: 1.35rem; overflow-x: auto;
+            padding: 1.75rem 1.25rem 1.85rem; scroll-snap-type: x mandatory;
+            scroll-behavior: smooth; width: 100%; max-width: 1040px;
+            -ms-overflow-style: none; scrollbar-width: none;
+        }
+        .polaroid-track::-webkit-scrollbar { display: none; }
+
+        .polaroid-card {
+            flex: 0 0 240px; scroll-snap-align: center; background: #fffdf8;
+            padding: 12px 12px 16px; border-radius: 4px;
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.58); position: relative;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+        .polaroid-card:nth-child(odd) { transform: rotate(-2.2deg); }
+        .polaroid-card:nth-child(even) { transform: rotate(2deg); }
+        .polaroid-card:hover { transform: rotate(0deg) translateY(-7px) scale(1.03); z-index: 10; }
+
+        .polaroid-clip {
+            position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+            width: 14px; height: 26px;
+            background: linear-gradient(90deg, #9e730f, #f5d77f, #d4af37);
+            border-radius: 3px; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+        }
+
+        .polaroid-img-wrap { width: 100%; height: 265px; overflow: hidden; border-radius: 2px; position: relative; background: #2b0510; }
+        .polaroid-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        #runawayBtn {
+            transition: left 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.15), top 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.15), transform 0.2s ease, opacity 0.35s ease;
+            will-change: left, top, transform;
+        }
+
+        #runawayBtn.transformed-yes {
+            position: static !important;
+            background: linear-gradient(135deg, #f5d77f 0%, #d4af37 55%, #9e730f 100%) !important;
+            color: #2b0510 !important; font-weight: 800 !important;
+            border: 1px solid rgba(255, 255, 255, 0.45) !important;
+            transform: rotate(0deg) scale(1.06) !important;
+            box-shadow: 0 10px 28px rgba(212, 175, 55, 0.55) !important;
+        }
+
+        .eq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; width: 14px; }
+        .eq-bar { width: 3px; background: #f5d77f; border-radius: 2px; height: 4px; }
+        .eq-bars.playing .eq-bar:nth-child(1) { animation: eqBounce 0.6s infinite ease-in-out; }
+        .eq-bars.playing .eq-bar:nth-child(2) { animation: eqBounce 0.6s infinite 0.15s ease-in-out; }
+        .eq-bars.playing .eq-bar:nth-child(3) { animation: eqBounce 0.6s infinite 0.3s ease-in-out; }
+        @keyframes eqBounce { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+
+        .quick-nav-btn {
+            padding: 0.38rem 0.68rem; border-radius: 9999px; font-size: 0.75rem;
+            color: rgba(245, 215, 127, 0.85); transition: all 0.25s ease;
+            white-space: nowrap; cursor: pointer;
+        }
+        .quick-nav-btn:hover { background: rgba(212, 175, 55, 0.18); color: #fff; }
+        .quick-nav-btn.active { background: linear-gradient(135deg, #f5d77f 0%, #d4af37 100%); color: #2b0510; font-weight: 800; }
+
+        #yt-hidden-container {
+            position: fixed; width: 1px; height: 1px; bottom: 0; right: 0;
+            opacity: 0.001; pointer-events: none; overflow: hidden; z-index: -1;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="dustCanvas"></canvas>
+    <canvas id="fireworksCanvas"></canvas>
+
+    <div id="yt-hidden-container">
+        <div id="ytPlayer"></div>
+    </div>
+    <audio id="localAudioPlayer" src="./music.mp3" loop preload="auto"></audio>
+
+    <div class="fixed top-3 left-3 z-50 flex flex-wrap items-center gap-1.5 max-w-[95vw]">
+        <button id="musicToggleBtn" onclick="toggleMusic()" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#2b0510]/90 border border-[#d4af37]/60 text-[#f5d77f] text-xs shadow-lg backdrop-blur-md hover:border-[#f5d77f] transition cursor-pointer">
+            <span id="eqBars" class="eq-bars" aria-hidden="true">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+            </span>
+            <span class="hidden md:inline font-semibold">أنا مش معاهم أنا معاكي</span>
+            <span id="musicStatus" class="text-[10px] px-2 py-0.5 rounded-full bg-[#d4af37]/20 text-[#f5d77f]">تشغيل</span>
+        </button>
+
+        <a id="ytDirectLink" href="http://www.youtube.com/watch?v=6B9utZOePLs" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-full bg-[#2b0510]/90 border border-[#d4af37]/50 text-[#f5d77f] text-[11px] shadow-lg backdrop-blur-md hover:bg-[#d4af37]/20 transition">
+            YouTube ↗
+        </a>
+
+        <button onclick="document.getElementById('localAudioInput').click()" class="px-2.5 py-1.5 rounded-full bg-[#2b0510]/90 border border-[#d4af37]/50 text-[#f5d77f] text-[11px] shadow-lg backdrop-blur-md hover:bg-[#d4af37]/20 transition cursor-pointer">
+            MP3
+        </button>
+        <input type="file" id="localAudioInput" accept="audio/mp3,audio/mpeg,audio/mp4,audio/m4a,audio/*" class="hidden">
+
+        <button onclick="openYtModal()" class="w-8 h-8 flex items-center justify-center rounded-full bg-[#2b0510]/90 border border-[#d4af37]/50 text-[#f5d77f] text-xs shadow-lg backdrop-blur-md hover:border-[#f5d77f] transition cursor-pointer">
+            ⚙️
+        </button>
+    </div>
+
+    <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 px-2 py-1.5 rounded-full bg-[#2b0510]/92 border border-[#d4af37]/50 shadow-2xl backdrop-blur-md max-w-[96vw] overflow-x-auto" aria-label="تنقل سريع">
+        <button onclick="navigateTo(1)" id="nav-1" class="quick-nav-btn active">1. العداد</button>
+        <button onclick="navigateTo(2)" id="nav-2" class="quick-nav-btn">2. التهنئة</button>
+        <button onclick="navigateTo(3)" id="nav-3" class="quick-nav-btn">3. الظرف</button>
+        <button onclick="navigateTo(4)" id="nav-4" class="quick-nav-btn">4. الذكريات</button>
+        <button onclick="navigateTo(5)" id="nav-5" class="quick-nav-btn">5. السؤال</button>
+    </nav>
+
+    <div id="ytModal" class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm opacity-0 invisible pointer-events-none transition-all duration-300">
+        <div class="w-full max-w-md rounded-2xl bg-[#4a081d] border border-[#d4af37]/65 p-6 shadow-2xl text-right">
+            <h3 class="font-amiri text-2xl font-bold gold-text mb-2">تعديل رابط YouTube للأغنية</h3>
+            <p class="text-xs sm:text-sm text-[#f5d77f]/85 mb-4 leading-relaxed">
+                الافتراضي المحلي: <span class="text-white font-semibold">./music.mp3</span> — وبديل YouTube: <span class="text-white font-semibold">6B9utZOePLs</span>.
+            </p>
+            <input id="ytUrlInput" type="text" placeholder="https://www.youtube.com/watch?v=6B9utZOePLs" class="w-full px-4 py-2.5 rounded-xl bg-[#2b0510]/85 border border-[#d4af37]/50 text-white placeholder-[#f5d77f]/45 text-sm focus:outline-none focus:border-[#f5d77f] mb-4" dir="ltr">
+            <div class="flex items-center justify-end gap-2">
+                <button onclick="closeYtModal()" class="px-4 py-2 rounded-full border border-[#d4af37]/45 text-[#f5d77f] text-xs sm:text-sm hover:bg-white/5 transition cursor-pointer">إلغاء</button>
+                <button onclick="saveYtUrl()" class="btn-gold px-5 py-2 rounded-full text-xs sm:text-sm">حفظ وتشغيل 🎵</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] px-5 py-2 rounded-full bg-[#2b0510]/95 border border-[#d4af37] text-[#f5d77f] text-xs sm:text-sm shadow-2xl opacity-0 pointer-events-none transition-all duration-300 text-center max-w-[90vw]"></div>
+
+    <section id="screen-1" class="screen active text-center">
+        <div class="max-w-xl w-full flex flex-col items-center">
+            <div class="inline-block px-4 py-1.5 mb-4 rounded-full border border-[#d4af37]/50 bg-[#2b0510]/70 text-[#f5d77f] text-xs sm:text-sm">
+                ✨ هدية رأس السنة 2027 إلى هجورتي (بنوتي) ✨
+            </div>
+            <h1 class="font-amiri text-5xl sm:text-6xl font-bold gold-text gold-glow mb-2 leading-tight">2027</h1>
+            <p class="font-amiri text-xl sm:text-2xl text-[#f5d77f] mb-7 leading-relaxed">العد التنازلي لبداية سنتنا الجديدة سوا...</p>
+
+            <div class="grid grid-cols-4 gap-2.5 sm:gap-4 w-full max-w-md mb-6" dir="ltr">
+                <div class="countdown-box rounded-2xl p-3 sm:p-4 flex flex-col items-center">
+                    <span id="cd-days" class="text-2xl sm:text-4xl font-bold gold-text">00</span>
+                    <span class="text-xs sm:text-sm text-[#f5d77f]/80 mt-1">يوم</span>
+                </div>
+                <div class="countdown-box rounded-2xl p-3 sm:p-4 flex flex-col items-center">
+                    <span id="cd-hours" class="text-2xl sm:text-4xl font-bold gold-text">00</span>
+                    <span class="text-xs sm:text-sm text-[#f5d77f]/80 mt-1">ساعة</span>
+                </div>
+                <div class="countdown-box rounded-2xl p-3 sm:p-4 flex flex-col items-center">
+                    <span id="cd-minutes" class="text-2xl sm:text-4xl font-bold gold-text">00</span>
+                    <span class="text-xs sm:text-sm text-[#f5d77f]/80 mt-1">دقيقة</span>
+                </div>
+                <div class="countdown-box rounded-2xl p-3 sm:p-4 flex flex-col items-center">
+                    <span id="cd-seconds" class="text-2xl sm:text-4xl font-bold gold-text">00</span>
+                    <span class="text-xs sm:text-sm text-[#f5d77f]/80 mt-1">ثانية</span>
+                </div>
+            </div>
+
+            <button onclick="navigateTo(2, true)" class="btn-gold btn-gold-pulse px-8 py-4 rounded-full text-base sm:text-lg">
+                تخطي العد وافتح الهدية الآن ✨
+            </button>
+        </div>
+    </section>
+
+    <section id="screen-2" class="screen text-center">
+        <div class="max-w-2xl w-full flex flex-col items-center relative z-30">
+            <div class="text-5xl sm:text-6xl mb-4 animate-bounce">🎆</div>
+            <h2 class="font-amiri text-3xl sm:text-5xl font-bold gold-text gold-glow leading-relaxed mb-4">
+                كل سنة وإنتي طيبة يا هجورتي (بنوتي)
+            </h2>
+            <p class="text-base sm:text-xl text-[#f5d77f]/90 mb-9 max-w-md leading-relaxed">
+                بداية 2027 وإنتي أغلى وأجمل حاجة في حياتي كلها ❤️
+            </p>
+            <button onclick="navigateTo(3)" class="btn-gold px-9 py-3.5 rounded-full text-lg sm:text-xl">افتحي الظرف 💌</button>
+        </div>
+    </section>
+
+    <section id="screen-3" class="screen text-center">
+        <div class="max-w-lg w-full flex flex-col items-center">
+            <p class="text-sm text-[#f5d77f]/80 mb-2">دوسي على الختم الذهبي لفتح الظرف</p>
+            <h2 class="font-amiri text-3xl sm:text-4xl font-bold gold-text mb-6">إلى: هجورتي (بنوتي) ❤️</h2>
+
+            <div id="envelopeBox" class="envelope-wrapper" onclick="openEnvelope()">
+                <div class="envelope-base"></div>
+                <div class="envelope-right-fold"></div>
+                <div class="envelope-front"></div>
+                <div class="envelope-flap"></div>
+                <div class="wax-seal">❤️</div>
+            </div>
+
+            <button onclick="openEnvelope()" class="mt-6 px-6 py-2 rounded-full border border-[#d4af37]/55 text-[#f5d77f] text-sm hover:bg-[#d4af37]/15 transition cursor-pointer">
+                افتحي الرسالة ✨
+            </button>
+        </div>
+    </section>
+
+    <div id="letterModal" class="letter-modal">
+        <div class="letter-card text-right">
+            <div class="letter-ribbon font-amiri font-bold">2027 ❤️</div>
+            <h3 class="font-amiri text-2xl sm:text-3xl font-bold text-[#4a081d] mb-3 mt-1">يا هجورتي (بنوتي)..</h3>
+            <p id="typewriterText" class="font-amiri text-lg sm:text-xl leading-[2] text-[#2b0510] min-h-[175px] whitespace-pre-line"></p>
+            <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <button onclick="closeLetterModal()" class="px-5 py-2.5 rounded-full border border-[#4a081d]/35 text-[#4a081d] text-sm hover:bg-[#4a081d]/10 transition cursor-pointer">إغلاق</button>
+                <button onclick="navigateTo(4)" class="btn-gold px-7 py-2.5 rounded-full text-sm sm:text-base">شوفي ذكرياتنا 📸</button>
+            </div>
+        </div>
+    </div>
+
+    <section id="screen-4" class="screen">
+        <div class="w-full max-w-5xl flex flex-col items-center">
+            <h2 class="font-amiri text-3xl sm:text-4xl font-bold gold-text gold-glow mb-3 text-center">ذكرياتنا ✨</h2>
+
+            <div class="mb-3 flex flex-wrap justify-center gap-2">
+                <button onclick="document.getElementById('photosInput').click()" class="px-5 py-2 rounded-full border border-[#d4af37]/70 bg-[#2b0510]/85 text-[#f5d77f] text-xs sm:text-sm hover:bg-[#d4af37]/20 transition cursor-pointer shadow-lg">
+                    📷 رفع / تجربة 6 صور من جهازك
+                </button>
+                <input type="file" id="photosInput" accept="image/*,.heic,.heif" multiple class="hidden">
+            </div>
+
+            <div class="fairy-lights-bar max-w-4xl">
+                <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+                <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+                <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+            </div>
+
+            <div id="polaroidTrack" class="polaroid-track"></div>
+
+            <div class="flex items-center gap-4 mb-4">
+                <button onclick="scrollPolaroids(270)" class="w-9 h-9 rounded-full border border-[#d4af37]/60 bg-[#2b0510]/80 text-[#f5d77f] flex items-center justify-center hover:bg-[#d4af37]/25 transition cursor-pointer">→</button>
+                <span class="text-xs text-[#f5d77f]/75">اسحبي للتنقل</span>
+                <button onclick="scrollPolaroids(-270)" class="w-9 h-9 rounded-full border border-[#d4af37]/60 bg-[#2b0510]/80 text-[#f5d77f] flex items-center justify-center hover:bg-[#d4af37]/25 transition cursor-pointer">←</button>
+            </div>
+
+            <button onclick="navigateTo(5)" class="btn-gold px-8 py-3 rounded-full text-base sm:text-lg mb-4">سؤال أخير.. 💍</button>
+        </div>
+    </section>
+
+    <section id="screen-5" class="screen text-center">
+        <div id="questionCard" class="max-w-lg w-full bg-[#2b0510]/85 border border-[#d4af37]/50 rounded-3xl p-7 sm:p-10 shadow-2xl backdrop-blur-md relative z-30">
+            <div class="text-4xl mb-3">✨❤️✨</div>
+            <h2 class="font-amiri text-3xl sm:text-4xl font-bold gold-text gold-glow leading-relaxed mb-3">نكمّل 2027 سوا؟</h2>
+            <p id="teaseCounterBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#4a081d]/85 border border-[#d4af37]/45 text-[#f5d77f] text-xs mb-6">
+                محاولات الهروب: <span id="teaseCountValue" class="font-bold text-white">0</span> / 10
+            </p>
+
+            <div id="questionButtonsArea" class="flex flex-wrap items-center justify-center gap-4 min-h-[72px]">
+                <button id="yesBtn" onclick="answerYes()" class="btn-gold px-9 py-3.5 rounded-full text-lg sm:text-xl z-40">أكيد ❤️</button>
+                <button id="runawayBtn"
+                        onpointerenter="handleRunawayTrigger(event, 'hover')"
+                        onpointermove="handleProximityDodge(event)"
+                        onpointerdown="handleRunawayTrigger(event, 'press')"
+                        onclick="handleRunawayTrigger(event, 'click')"
+                        class="px-7 py-3 rounded-full border border-dashed border-[#f5d77f]/65 text-[#f5d77f] text-base hover:border-[#f5d77f] bg-[#4a081d]/90 z-40 cursor-pointer select-none">
+                    هفكر
+                </button>
+            </div>
+
+            <div id="resetTeaseWrap" class="hidden mt-5">
+                <button onclick="resetRunawayBtn()" class="px-4 py-1.5 rounded-full border border-[#d4af37]/45 text-[#f5d77f]/90 text-xs hover:bg-[#d4af37]/15 transition cursor-pointer">
+                    إعادة تجربة الزرار ↺
+                </button>
+            </div>
+
+            <div id="finalSuccessMsg" class="hidden mt-4">
+                <p class="font-amiri text-2xl sm:text-3xl text-[#f5d77f] leading-relaxed gold-glow">
+                    كنت عارف إنك هتقولي أكيد يا بنوتي! بحبك أوي يا هجورتي، ومش معاهم أنا معاكي دايماً ❤️
+                </p>
+                <div class="mt-5 text-sm text-[#d4af37] tracking-wider">مهندس أمن سيبراني / محمد أمير ✨</div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const LETTER_MESSAGE =
+`يا هجورتي (بنوتي)..
+السنة دي جريت بسرعة، بس أحلى وأغلى حاجة فيها هي وجودك في حياتي.
+شكراً على كل ضحكة حلوة، وعلى إنك دايماً بتخلي أيامي أهون وأجمل.
+داخلة علينا 2027 وأنا نفسي تكون كلها فرحة وأمان وإحنا سوا، ومش معاهم أنا معاكي في كل خطوة.
+كل سنة وإنتي منورة دنيتي ❤️
+— مهندس أمن سيبراني / محمد أمير`;
+
+        const PHOTO_PATHS = [
+            './images/photo-1.jpg',
+            './images/photo-2.jpg',
+            './images/photo-3.jpg',
+            './images/photo-4.jpg',
+            './images/photo-5.jpg',
+            './images/photo-6.jpg'
+        ];
+
+        let memoriesData = PHOTO_PATHS.map((src, i) => ({ src, slot: i + 1 }));
+
+        function createFallbackSvgDataUrl(slot) {
+            const palettes = [['#5d0b24', '#2b0510'], ['#4a081d', '#1d030a'], ['#6b0d29', '#2b0510']];
+            const [c1, c2] = palettes[(slot - 1) % palettes.length];
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="540" viewBox="0 0 480 540"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="480" height="540" fill="url(#g)"/><text x="240" y="275" text-anchor="middle" fill="#f5d77f" font-family="Cairo,sans-serif" font-size="44" font-weight="800">0${slot}</text></svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            try {
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.style.opacity = '1';
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2600);
+            } catch (e) {}
+        }
+
+        let fireworksActive = false;
+        function navigateTo(screenNum, startMusic = false) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(`screen-${screenNum}`);
+            if (target) { target.classList.add('active'); target.scrollTop = 0; }
+            document.querySelectorAll('.quick-nav-btn').forEach(btn => btn.classList.remove('active'));
+            const navBtn = document.getElementById(`nav-${screenNum}`);
+            if (navBtn) navBtn.classList.add('active');
+            if (screenNum !== 3) closeLetterModal();
+            if (screenNum === 2) { fireworksActive = true; launchFireworkBurst(7); }
+            if (startMusic) safeStartMusic();
+        }
+
+        const targetDate = new Date('2027-01-01T00:00:00+02:00').getTime();
+        function updateCountdown() {
+            const diff = Math.max(0, targetDate - Date.now());
+            document.getElementById('cd-days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+            document.getElementById('cd-minutes').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+            document.getElementById('cd-seconds').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        let typewriterTimer = null;
+        function openEnvelope() {
+            document.getElementById('envelopeBox').classList.add('open');
+            setTimeout(() => { document.getElementById('letterModal').classList.add('show'); startTypewriter(); }, 520);
+        }
+        function closeLetterModal() {
+            document.getElementById('letterModal').classList.remove('show');
+            if (typewriterTimer) { clearInterval(typewriterTimer); typewriterTimer = null; }
+        }
+        function startTypewriter() {
+            const el = document.getElementById('typewriterText');
+            el.textContent = ''; el.classList.add('type-cursor');
+            if (typewriterTimer) clearInterval(typewriterTimer);
+            let i = 0;
+            typewriterTimer = setInterval(() => {
+                if (i < LETTER_MESSAGE.length) { el.textContent += LETTER_MESSAGE.charAt(i); i++; }
+                else { clearInterval(typewriterTimer); typewriterTimer = null; el.classList.remove('type-cursor'); }
+            }, 32);
+        }
+
+        function renderPolaroids() {
+            const track = document.getElementById('polaroidTrack');
+            if (!track) return;
+            track.innerHTML = '';
+            memoriesData.slice(0, 6).forEach((item, idx) => {
+                const slot = idx + 1;
+                const fallbackUrl = createFallbackSvgDataUrl(slot);
+                const card = document.createElement('div');
+                card.className = 'polaroid-card';
+                card.innerHTML = `<div class="polaroid-clip"></div><div class="polaroid-img-wrap"><img src="${item.src}" alt="photo-${slot}" loading="lazy" onerror="this.onerror=null; this.src='${fallbackUrl}';"></div>`;
+                track.appendChild(card);
+            });
+        }
+
+        function scrollPolaroids(amount) {
+            const track = document.getElementById('polaroidTrack');
+            if (track) track.scrollBy({ left: amount, behavior: 'smooth' });
+        }
+
+        document.getElementById('photosInput').addEventListener('change', function (e) {
+            const files = Array.from(e.target.files || []).slice(0, 6);
+            if (!files.length) return;
+            const updated = [...memoriesData];
+            let done = 0;
+            files.forEach((file, i) => {
+                const reader = new FileReader();
+                reader.onload = evt => { updated[i] = { src: evt.target.result, slot: i + 1 }; if (++done === files.length) { memoriesData = updated; renderPolaroids(); showToast(`تم تحميل ${files.length} صور 📸`); } };
+                reader.readAsDataURL(file);
+            });
+        });
+
+        const MAX_RUNAWAY_ATTEMPTS = 10;
+        const runawayPhrases = ['مفيش تفكير في الموضوع ده', 'الزرار ده في إجازة 2027', 'أكيد أسهل بكتير', 'أهرب منك فين يا هجورتي؟', 'جربي تاني يا بنوتي', 'تعبت من الجري 😮‍💨', 'مش هينفع.. دوسي أكيد', 'بدأت أصغر من الكسوف', 'آخر محاولة هروب', 'خلاص أكيد ❤️'];
+        let runawayAttempts = 0, runawayTransformed = false, lastDodgeTime = 0;
+
+        function updateTeaseBadge() {
+            const valEl = document.getElementById('teaseCountValue');
+            if (valEl) valEl.textContent = String(Math.min(runawayAttempts, MAX_RUNAWAY_ATTEMPTS));
+        }
+        function handleProximityDodge(e) {
+            if (runawayTransformed || runawayAttempts >= MAX_RUNAWAY_ATTEMPTS) return;
+            const btn = document.getElementById('runawayBtn');
+            if (!btn) return;
+            const rect = btn.getBoundingClientRect();
+            if (Math.hypot(e.clientX - (rect.left + rect.width / 2), e.clientY - (rect.top + rect.height / 2)) < Math.max(48, 86 - runawayAttempts * 3)) {
+                handleRunawayTrigger(e, 'proximity');
+            }
+        }
+        function handleRunawayTrigger(e, source) {
+            if (e) { e.preventDefault(); if (source === 'press' || source === 'click') e.stopPropagation(); }
+            if (runawayTransformed) { answerYes(); return; }
+            const now = Date.now();
+            if (now - lastDodgeTime < Math.max(65, 150 - runawayAttempts * 8)) return;
+            lastDodgeTime = now;
+            const btn = document.getElementById('runawayBtn');
+            if (!btn) return;
+            const phrase = runawayPhrases[Math.min(runawayAttempts, runawayPhrases.length - 1)];
+            runawayAttempts++;
+            updateTeaseBadge();
+            showToast(phrase);
+            if (runawayAttempts >= MAX_RUNAWAY_ATTEMPTS) {
+                runawayTransformed = true;
+                btn.textContent = 'خلاص أكيد ❤️';
+                btn.classList.add('transformed-yes');
+                const resetWrap = document.getElementById('resetTeaseWrap');
+                if (resetWrap && document.getElementById('finalSuccessMsg').classList.contains('hidden')) resetWrap.classList.remove('hidden');
+                return;
+            }
+            btn.textContent = phrase;
+            const rect = btn.getBoundingClientRect();
+            const pad = 20, topSafe = 68, bottomSafe = 96;
+            const maxX = Math.max(pad, window.innerWidth - rect.width - pad);
+            const maxY = Math.max(topSafe, window.innerHeight - rect.height - bottomSafe);
+            btn.style.position = 'fixed';
+            btn.style.left = `${Math.round(Math.random() * (maxX - pad) + pad)}px`;
+            btn.style.top = `${Math.round(Math.random() * (maxY - topSafe) + topSafe)}px`;
+        }
+        function resetRunawayBtn() {
+            runawayAttempts = 0; runawayTransformed = false; lastDodgeTime = 0; updateTeaseBadge();
+            const btn = document.getElementById('runawayBtn');
+            if (btn) { btn.classList.remove('transformed-yes'); btn.textContent = 'هفكر'; btn.style.position = ''; btn.style.left = ''; btn.style.top = ''; btn.style.transform = ''; }
+            document.getElementById('resetTeaseWrap').classList.add('hidden');
+        }
+        function answerYes() {
+            document.getElementById('questionButtonsArea').classList.add('hidden');
+            document.getElementById('resetTeaseWrap').classList.add('hidden');
+            document.getElementById('finalSuccessMsg').classList.remove('hidden');
+            fireworksActive = true; launchFireworkBurst(9); spawnHeartsExplosion();
+        }
+
+        let currentYtVideoId = '6B9utZOePLs', currentYtStartSeconds = 11, ytPlayer = null, isYtReady = false, isPlaying = false, ytScriptLoaded = false, usingLocalAudio = true;
+        const localAudioPlayer = document.getElementById('localAudioPlayer');
+
+        document.getElementById('localAudioInput').addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            localAudioPlayer.src = URL.createObjectURL(file);
+            usingLocalAudio = true;
+            localAudioPlayer.play().then(() => { isPlaying = true; updateMusicUI(true); showToast('تم تشغيل الملف الصوتي 🎵'); }).catch(() => {});
+        });
+
+        function updateMusicUI(playing) {
+            document.getElementById('musicStatus').textContent = playing ? 'شغال' : 'تشغيل';
+            document.getElementById('eqBars').classList.toggle('playing', playing);
+        }
+
+        function safeStartMusic() {
+            if (usingLocalAudio) {
+                localAudioPlayer.play().then(() => { isPlaying = true; updateMusicUI(true); }).catch(() => {});
+            }
+        }
+
+        function toggleMusic() {
+            if (usingLocalAudio) {
+                if (localAudioPlayer.paused) {
+                    localAudioPlayer.play().then(() => { isPlaying = true; updateMusicUI(true); }).catch(() => {
+                        usingLocalAudio = false;
+                        ensureYouTubeLoaded();
+                        showToast('اضغط YouTube ↗ أو ارفع MP3');
+                    });
+                } else {
+                    localAudioPlayer.pause();
+                    isPlaying = false;
+                    updateMusicUI(false);
+                }
+                return;
+            }
+            if (isYtReady && ytPlayer) {
+                if (!isPlaying) { ytPlayer.playVideo(); isPlaying = true; updateMusicUI(true); }
+                else { ytPlayer.pauseVideo(); isPlaying = false; updateMusicUI(false); }
+            }
+        }
+
+        function ensureYouTubeLoaded() {
+            if (ytScriptLoaded) return;
+            ytScriptLoaded = true;
+            const tag = document.createElement('script');
+            tag.src = 'https://www.youtube.com/iframe_api';
+            tag.async = true;
+            document.head.appendChild(tag);
+        }
+
+        window.onYouTubeIframeAPIReady = function () {
+            if (typeof YT === 'undefined' || !YT.Player) return;
+            ytPlayer = new YT.Player('ytPlayer', {
+                height: '1', width: '1', videoId: currentYtVideoId,
+                playerVars: { autoplay: 0, controls: 0, start: currentYtStartSeconds, loop: 1, playlist: currentYtVideoId, playsinline: 1 },
+                events: { onReady: () => { isYtReady = true; } }
+            });
+        };
+
+        function openYtModal() {
+            document.getElementById('ytUrlInput').value = `https://www.youtube.com/watch?v=${currentYtVideoId}&t=${currentYtStartSeconds}`;
+            document.getElementById('ytModal').classList.remove('opacity-0', 'invisible', 'pointer-events-none');
+        }
+        function closeYtModal() { document.getElementById('ytModal').classList.add('opacity-0', 'invisible', 'pointer-events-none'); }
+        function saveYtUrl() {
+            const raw = document.getElementById('ytUrlInput').value.trim();
+            const match = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            const id = /^[a-zA-Z0-9_-]{11}$/.test(raw) ? raw : (match ? match[1] : null);
+            if (!id) { showToast('أدخل رابط YouTube صحيح'); return; }
+            currentYtVideoId = id; usingLocalAudio = false;
+            document.getElementById('ytDirectLink').href = `http://www.youtube.com/watch?v=${id}`;
+            ensureYouTubeLoaded();
+            closeYtModal();
+            showToast('تم تحديث رابط YouTube 🎵');
+        }
+
+        const dustCanvas = document.getElementById('dustCanvas'), dustCtx = dustCanvas.getContext('2d');
+        const fwCanvas = document.getElementById('fireworksCanvas'), fwCtx = fwCanvas.getContext('2d');
+        let dustParticles = [], fwParticles = [];
+        const fwColors = ['#d4af37', '#f5d77f', '#fff3c4', '#ff6b81', '#dc143c', '#ffffff'];
+
+        function resizeCanvases() {
+            dustCanvas.width = fwCanvas.width = window.innerWidth;
+            dustCanvas.height = fwCanvas.height = window.innerHeight;
+        }
+        function initDust() {
+            dustParticles = Array.from({ length: 55 }, () => ({
+                x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+                r: Math.random() * 2 + 0.6, vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28 - 0.08,
+                alpha: Math.random() * 0.65 + 0.2
+            }));
+        }
+        function animateDust() {
+            dustCtx.clearRect(0, 0, dustCanvas.width, dustCanvas.height);
+            dustParticles.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                if (p.y < -10) p.y = dustCanvas.height + 10;
+                if (p.x < -10) p.x = dustCanvas.width + 10;
+                if (p.x > dustCanvas.width + 10) p.x = -10;
+                dustCtx.beginPath(); dustCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                dustCtx.fillStyle = `rgba(245, 215, 127, ${p.alpha})`; dustCtx.fill();
+            });
+            requestAnimationFrame(animateDust);
+        }
+        function createFirework(x, y) {
+            const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+            for (let i = 0; i < 40; i++) {
+                const angle = (Math.PI * 2 / 40) * i + Math.random() * 0.2;
+                const speed = Math.random() * 4.2 + 1.4;
+                fwParticles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color, size: Math.random() * 2.5 + 1.2, type: 'spark' });
+            }
+        }
+        function spawnHeartsExplosion() {
+            const hearts = ['❤️', '💖', '✨', '💛'];
+            for (let i = 0; i < 36; i++) {
+                fwParticles.push({ x: window.innerWidth / 2, y: window.innerHeight / 2, vx: (Math.random() - 0.5) * 10, vy: (Math.random() - 0.8) * 10, alpha: 1, emoji: hearts[Math.floor(Math.random() * hearts.length)], size: Math.random() * 14 + 14, type: 'emoji' });
+            }
+        }
+        function launchFireworkBurst(times) {
+            for (let i = 0; i < times; i++) {
+                setTimeout(() => createFirework(Math.random() * window.innerWidth * 0.8 + window.innerWidth * 0.1, Math.random() * window.innerHeight * 0.48 + window.innerHeight * 0.1), i * 300);
+            }
+        }
+        setInterval(() => { if (fireworksActive) createFirework(Math.random() * window.innerWidth * 0.85 + window.innerWidth * 0.08, Math.random() * window.innerHeight * 0.48 + window.innerHeight * 0.1); }, 950);
+        function animateFireworks() {
+            fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+            fwParticles = fwParticles.filter(p => p.alpha > 0.02);
+            fwParticles.forEach(p => {
+                p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.alpha -= 0.015;
+                fwCtx.globalAlpha = Math.max(0, p.alpha);
+                if (p.type === 'emoji') { fwCtx.font = `${p.size}px serif`; fwCtx.fillText(p.emoji, p.x, p.y); }
+                else { fwCtx.beginPath(); fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); fwCtx.fillStyle = p.color; fwCtx.fill(); }
+            });
+            fwCtx.globalAlpha = 1;
+            requestAnimationFrame(animateFireworks);
+        }
+
+        window.addEventListener('resize', resizeCanvases);
+        window.onload = function () { resizeCanvases(); initDust(); renderPolaroids(); animateDust(); animateFireworks(); };
+    </script>
+</body>
+</html>
